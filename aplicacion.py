@@ -68,8 +68,14 @@ def actualizar_vuelos():
             ))
         hora = datetime.now().strftime("%H:%M:%S")
         etiqueta.config(text=f"{len(vuelos)} vuelos — última actualización: {hora}")
-    except Exception:
+
+    except ConnectionError as error:
         etiqueta.config(text="Error de conexión. intenta de nuevo.")
+        print(f"Error de conexión: {error}")
+
+    except KeyError as error:
+        etiqueta.config(text="Error al procesar los datos del vuelo.")
+        print(f"Error al procesar los datos del vuelo: {error}")
 
     boton.config(state="normal")
     ventana.after(30000, actualizar_vuelos)
