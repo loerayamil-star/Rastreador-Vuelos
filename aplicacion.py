@@ -1,22 +1,28 @@
 import tkinter as tk
+from datetime import datetime, timezone
 from tkinter import ttk
-from datetime import datetime
+
+import requests
+
 from obtener_vuelos import obtener_vuelos, procesar_vuelo
 
-
-# === Ventana principal ========================================================================================
+# === Ventana principal =======================================================
 
 ventana = tk.Tk()
 ventana.title("Radar de vuelos en tiempo real")
 ventana.geometry("860x600")
 
 
-# === Tabla con scrollbar ======================================================================================
+# === Tabla con scrollbar ======================================================
 
 frame_tabla = tk.Frame(ventana)
 frame_tabla.pack(fill="both", expand=True, padx=10, pady=10)
 
-tabla = ttk.Treeview(frame_tabla, columns=("ICAO24", "Callsign", "Pais", "Altitud", "Velocidad", "Codigo Squawk"), show="headings")
+tabla = ttk.Treeview(
+    frame_tabla,
+    columns=("ICAO24", "Callsign", "Pais", "Altitud", "Velocidad", "Codigo Squawk"),
+    show="headings",
+)
 tabla.heading("ICAO24", text="ICAO24")
 tabla.heading("Callsign", text="Callsign")
 tabla.heading("Pais", text="País")
@@ -37,7 +43,7 @@ tabla.pack(side="left", fill="both", expand=True)
 scroll.pack(side="right", fill="y")
 
 
-# === Controles inferiores =====================================================================================
+# === Controles inferiores ====================================================
 
 frame_inferior = tk.Frame(ventana)
 frame_inferior.pack(pady=6)
@@ -66,19 +72,20 @@ def actualizar_vuelos():
                 vuelo["velocidad"],
                 vuelo["codigo squawk"]
             ))
-        hora = datetime.now().strftime("%H:%M:%S")
+        hora = datetime.now(timezone.utc).astimezone().strftime("%H:%M:%S")
         etiqueta.config(text=f"{len(vuelos)} vuelos — última actualización: {hora}")
 
-    except ConnectionError as error:
-        etiqueta.config(text="Error de conexión. intenta de nuevo.")
+    except requests.exceptions.RequestException as error:
+        etiqueta.config(text="Error de conexión con la API de vuelos. Intenta de nuevo.")
         print(f"Error de conexión: {error}")
 
     except KeyError as error:
         etiqueta.config(text="Error al procesar los datos del vuelo.")
         print(f"Error al procesar los datos del vuelo: {error}")
 
-    boton.config(state="normal")
-    ventana.after(30000, actualizar_vuelos)
+    finally:
+        boton.config(state="normal")
+        ventana.after(30000, actualizar_vuelos)
 
 
 boton = tk.Button(frame_inferior, text="Actualizar vuelos", command=actualizar_vuelos)
