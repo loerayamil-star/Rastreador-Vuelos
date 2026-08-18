@@ -2,6 +2,14 @@
 
 Aplicación de escritorio en Python que muestra en tiempo real los vuelos que sobrevuelan México, usando la API pública y gratuita de [OpenSky Network](https://opensky-network.org).
 
+![Radar de vuelos en tiempo real](assets/radar-vuelos.png)
+
+#### Manejo de errores de conexión con la API
+
+La aplicación captura excepciones específicas (`ConnectionError`, `Timeout`, etc.) en vez de un `except` genérico, registra el error mediante `logging` y muestra un mensaje claro en la interfaz en lugar de fallar silenciosamente:
+
+![Manejo de errores de conexión con la API](assets/error-conexion-api.png)
+
 ---
 
 ## Funcionalidades
